@@ -179,9 +179,9 @@ class Studio:
                 closed=True
                 dxf_points=dxf_points[:-1]
         with open(p,"w",encoding="ascii",errors="strict") as f:
-            f.write("0\\nSECTION\\n2\\HEADER\\n9\\n$ACADVER\\n1\\nAC1015\\n9\\n$INSUNITS\\n70\\n4\\n0\\nENDSEC\\n0\\nSECTION\\n2\\nENTITIES\\n0\\nLWPOLYLINE\\n8\\n0\\n90\\n"+str(len(dxf_points))+"\\n70\\n"+("1" if closed else "0")+"\\n")
-            for x,y in dxf_points:f.write(f"10\\n{x:.6f}\\n20\\n{y:.6f}\\n")
-            f.write("0\\nENDSEC\\n0\\nEOF\\n")
+            f.write("0\nSECTION\n2\nHEADER\n9\n$ACADVER\n1\nAC1015\n9\n$INSUNITS\n70\n4\n0\nENDSEC\n0\nSECTION\n2\nENTITIES\n0\nLWPOLYLINE\n8\n0\n90\n"+str(len(dxf_points))+"\n70\n"+("1" if closed else "0")+"\n")
+            for x,y in dxf_points:f.write(f"10\n{x:.6f}\n20\n{y:.6f}\n")
+            f.write("0\nENDSEC\n0\nEOF\n")
         self.status.set("تم تصدير DXF - راجع المقاس في Aspire")
 
 if __name__=="__main__":
