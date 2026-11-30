@@ -71,7 +71,7 @@ def calculate(source,w,h):
             if not (math_attr or list_append): raise ValueError("استعمل فقط دوال math المسموحة و points.append")
         if isinstance(n,ast.Call):
             fn=n.func.id if isinstance(n.func,ast.Name) else None
-            if fn not in {"range","min","max","abs","len"} and not (isinstance(n.func,ast.Attribute) and isinstance(n.func.value,ast.Name) and n.func.value.id=="math"): raise ValueError("استدعاء دالة غير مسموح")
+            if fn not in {"range","min","max","abs","len"} and not (isinstance(n.func,ast.Attribute) and ((isinstance(n.func.value,ast.Name) and n.func.value.id=="math") or (isinstance(n.func.value,ast.Name) and n.func.value.id=="points" and n.func.attr=="append"))): raise ValueError("استدعاء دالة غير مسموح")
             if fn=="range" and n.args and isinstance(n.args[0],ast.Constant) and isinstance(n.args[0].value,int) and n.args[0].value>10000: raise ValueError("range أكبر من 10000 غير مسموح")
     env={"__builtins__":{},"math":math,"range":range,"min":min,"max":max,"abs":abs,"len":len}
     exec(compile(tree,"<algorithm>","exec"),env,env)
