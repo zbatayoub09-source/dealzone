@@ -2,6 +2,19 @@ import ast, math, tkinter as tk
 from tkinter import ttk, filedialog, messagebox
 
 EXAMPLES = {
+"Islamic 8-point Star": """def generate(width, height):
+    points=[]
+    cx,cy=width/2,height/2
+    scale=min(width,height)*0.43
+    for i in range(16):
+        t=2*math.pi*i/16-math.pi/2
+        r=scale if i%2==0 else scale*0.42
+        x=cx+r*math.cos(t)
+        y=cy+r*math.sin(t)
+        points.append((x,y))
+    points.append(points[0])
+    return points
+""",
 "Rose": """def generate(width, height):
     points=[]
     cx, cy=width/2, height/2
