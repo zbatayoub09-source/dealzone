@@ -58,7 +58,7 @@ EXAMPLES = {
 """
 }
 SAFE_NAMES={"generate","width","height","points","cx","cy","scale","t","r","x","y","R","d","i","math","range","min","max","abs","len"}
-ALLOWED=(ast.Module,ast.FunctionDef,ast.arguments,ast.arg,ast.Assign,ast.Name,ast.Load,ast.Store,ast.Call,ast.Attribute,ast.For,ast.Expr,ast.Return,ast.Constant,ast.BinOp,ast.UnaryOp,ast.Add,ast.Sub,ast.Mult,ast.Div,ast.Pow,ast.Mod,ast.USub,ast.UAdd,ast.Tuple,ast.List,ast.IfExp,ast.Compare,ast.Eq,ast.If)
+ALLOWED=(ast.Module,ast.FunctionDef,ast.arguments,ast.arg,ast.Assign,ast.Name,ast.Load,ast.Store,ast.Call,ast.Attribute,ast.For,ast.Expr,ast.Return,ast.Constant,ast.BinOp,ast.UnaryOp,ast.Add,ast.Sub,ast.Mult,ast.Div,ast.Pow,ast.Mod,ast.USub,ast.UAdd,ast.Tuple,ast.List,ast.IfExp,ast.Compare,ast.Eq,ast.If,ast.Subscript)
 
 def calculate(source,w,h):
     tree=ast.parse(source,mode="exec")
