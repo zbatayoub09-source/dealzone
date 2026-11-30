@@ -58,14 +58,17 @@ EXAMPLES = {
 """
 }
 SAFE_NAMES={"generate","width","height","points","cx","cy","scale","t","r","x","y","R","d","i","math","range","min","max","abs","len"}
-ALLOWED=(ast.Module,ast.FunctionDef,ast.arguments,ast.arg,ast.Assign,ast.Name,ast.Load,ast.Store,ast.Call,ast.Attribute,ast.For,ast.Expr,ast.Return,ast.Constant,ast.BinOp,ast.UnaryOp,ast.Add,ast.Sub,ast.Mult,ast.Div,ast.Pow,ast.Mod,ast.USub,ast.UAdd,ast.Tuple,ast.List)
+ALLOWED=(ast.Module,ast.FunctionDef,ast.arguments,ast.arg,ast.Assign,ast.Name,ast.Load,ast.Store,ast.Call,ast.Attribute,ast.For,ast.Expr,ast.Return,ast.Constant,ast.BinOp,ast.UnaryOp,ast.Add,ast.Sub,ast.Mult,ast.Div,ast.Pow,ast.Mod,ast.USub,ast.UAdd,ast.Tuple,ast.List,ast.IfExp,ast.Compare,ast.Eq)
 
 def calculate(source,w,h):
     tree=ast.parse(source,mode="exec")
     for n in ast.walk(tree):
         if not isinstance(n,ALLOWED): raise ValueError("تعليمة غير مسموحة: "+type(n).__name__)
         if isinstance(n,ast.Name) and (n.id.startswith("__") or n.id not in SAFE_NAMES): raise ValueError("اسم غير مسموح: "+n.id)
-        if isinstance(n,ast.Attribute) and (not isinstance(n.value,ast.Name) or n.value.id!="math" or n.attr not in {"sin","cos","tan","sqrt","pi","exp","log","atan2"}): raise ValueError("استعمل فقط دوال math المسموحة")
+        if isinstance(n,ast.Attribute):
+            math_attr = isinstance(n.value,ast.Name) and n.value.id=="math" and n.attr in {"sin","cos","tan","sqrt","pi","exp","log","atan2"}
+            list_append = isinstance(n.value,ast.Name) and n.value.id=="points" and n.attr=="append"
+            if not (math_attr or list_append): raise ValueError("استعمل فقط دوال math المسموحة و points.append")
         if isinstance(n,ast.Call):
             fn=n.func.id if isinstance(n.func,ast.Name) else None
             if fn not in {"range","min","max","abs","len"} and not (isinstance(n.func,ast.Attribute) and isinstance(n.func.value,ast.Name) and n.func.value.id=="math"): raise ValueError("استدعاء دالة غير مسموح")
