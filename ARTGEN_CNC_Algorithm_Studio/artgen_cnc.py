@@ -2,6 +2,17 @@ import ast, math, tkinter as tk
 from tkinter import ttk, filedialog, messagebox
 
 EXAMPLES = {
+"Suleimaniya 6-point Star": """def generate(width, height):
+    points=[]
+    cx,cy=width/2,height/2
+    scale=min(width,height)*0.43
+    for i in range(12):
+        t=2*math.pi*i/12-math.pi/2
+        r=scale if i%2==0 else scale*0.50
+        points.append((cx+r*math.cos(t),cy+r*math.sin(t)))
+    points.append(points[0])
+    return points
+""",
 "Islamic 8-point Star": """def generate(width, height):
     points=[]
     cx,cy=width/2,height/2
@@ -115,10 +126,19 @@ class Studio:
     def load(self):
         self.editor.delete("1.0","end"); self.editor.insert("1.0",EXAMPLES[self.kind.get()])
     def generate(self):
+        # Clear previous geometry so a failed algorithm cannot export stale DXF.
+        self.points=[]
+        self.canvas.delete("all")
         try:
-            w,h=self.dims(); self.points=calculate(self.editor.get("1.0","end-1c"),w,h); self.draw()
+            w,h=self.dims()
+            self.points=calculate(self.editor.get("1.0","end-1c"),w,h)
+            self.draw()
             self.status.set(f"تولّد {len(self.points)} نقطة | {w:g} × {h:g} mm")
-        except Exception as e: messagebox.showerror("خطأ",str(e))
+        except Exception as e:
+            self.points=[]
+            self.canvas.delete("all")
+            self.status.set("فشل توليد الرسم - راجع الخوارزمية")
+            messagebox.showerror("خطأ في الخوارزمية",str(e))
     def draw(self):
         self.canvas.delete("all"); self.root.update_idletasks()
         cw,ch=max(100,self.canvas.winfo_width()),max(100,self.canvas.winfo_height()); w,h=self.dims(); pad=22
@@ -149,10 +169,19 @@ class Studio:
         if not self.ensure(): return
         p=filedialog.asksaveasfilename(defaultextension=".dxf",filetypes=[("DXF","*.dxf")])
         if not p:return
-        with open(p,"w",encoding="ascii",errors="replace") as f:
-            f.write("0\nSECTION\n2\nHEADER\n9\n$INSUNITS\n70\n4\n0\nENDSEC\n0\nSECTION\n2\nENTITIES\n0\nLWPOLYLINE\n8\n0\n90\n"+str(len(self.points))+"\n70\n0\n")
-            for x,y in self.points:f.write(f"10\n{x:.6f}\n20\n{y:.6f}\n")
-            f.write("0\nENDSEC\n0\nEOF\n")
+        # Add explicit DXF version and millimetre units. Use the closed flag
+        # instead of duplicating the first point at the end of a closed curve.
+        dxf_points=list(self.points)
+        closed=False
+        if len(dxf_points)>2:
+            first,last=dxf_points[0],dxf_points[-1]
+            if math.hypot(first[0]-last[0],first[1]-last[1])<1e-6:
+                closed=True
+                dxf_points=dxf_points[:-1]
+        with open(p,"w",encoding="ascii",errors="strict") as f:
+            f.write("0\\nSECTION\\n2\\HEADER\\n9\\n$ACADVER\\n1\\nAC1015\\n9\\n$INSUNITS\\n70\\n4\\n0\\nENDSEC\\n0\\nSECTION\\n2\\nENTITIES\\n0\\nLWPOLYLINE\\n8\\n0\\n90\\n"+str(len(dxf_points))+"\\n70\\n"+("1" if closed else "0")+"\\n")
+            for x,y in dxf_points:f.write(f"10\\n{x:.6f}\\n20\\n{y:.6f}\\n")
+            f.write("0\\nENDSEC\\n0\\nEOF\\n")
         self.status.set("تم تصدير DXF - راجع المقاس في Aspire")
 
 if __name__=="__main__":
