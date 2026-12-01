@@ -17,3 +17,12 @@ The editor accepts a restricted subset: math functions sin, cos, tan, sqrt, exp,
 
 ## CNC safety
 DXF/SVG are vector geometry, not G-code. Closed curves export as closed DXF polylines; open curves remain open. In Aspire verify units, dimensions, vectors and toolpaths, simulate the job, and test on scrap material before cutting.
+
+
+## Islamic Door Studio (new companion)
+
+For parametric door panels and larger decorative entrances, double-click ISLAMIC_DOOR_STUDIO.bat.
+
+This opens a separate tool with eight door families: Moroccan 8-Fold, Andalusian Interlace, Persian Girih Arch, Ottoman Floral, Muqarnas Crown, Zellige Tile, Three-Panel Carved, and Double-Leaf. Set width/height in millimetres, rows, columns, rotation, complexity, and frame rail width. Use the live preview, then export DXF or SVG.
+
+See ISLAMIC_DOOR_STUDIO_README.md for details. The original Algorithm Studio and its files remain available and unchanged.
