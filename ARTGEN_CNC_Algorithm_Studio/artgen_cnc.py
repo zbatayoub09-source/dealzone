@@ -72,6 +72,14 @@ SAFE_NAMES={"generate","width","height","points","cx","cy","scale","t","r","x","
 ALLOWED=(ast.Module,ast.FunctionDef,ast.arguments,ast.arg,ast.Assign,ast.Name,ast.Load,ast.Store,ast.Call,ast.Attribute,ast.For,ast.Expr,ast.Return,ast.Constant,ast.BinOp,ast.UnaryOp,ast.Add,ast.Sub,ast.Mult,ast.Div,ast.Pow,ast.Mod,ast.USub,ast.UAdd,ast.Tuple,ast.List,ast.IfExp,ast.Compare,ast.Eq,ast.If,ast.Subscript)
 
 def calculate(source,w,h):
+    # The studio already provides the math module. Ignore a harmless top-level
+    # "import math" so users can paste complete standalone algorithms.
+    cleaned=[]
+    for line in source.splitlines():
+        if line.strip()=="import math":
+            continue
+        cleaned.append(line)
+    source="\n".join(cleaned)
     tree=ast.parse(source,mode="exec")
     for n in ast.walk(tree):
         if not isinstance(n,ALLOWED): raise ValueError("تعليمة غير مسموحة: "+type(n).__name__)
